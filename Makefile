@@ -69,8 +69,9 @@ run: iso
 # Test rapide sans fenêtre, sans GRUB, sans Docker :
 # QEMU charge directement le noyau Multiboot (-kernel), puis le script
 # affiche dans le terminal le contenu de l'écran VGA.
+# Touches à taper (noms QEMU) : make test KEYS="h e l p ret"
 test: bootloader kernel linker
-	sh ./scripts/qemu_test.sh $(BIN)
+	KEYS="$(KEYS)" sh ./scripts/qemu_test.sh $(BIN)
 
 clean:
 	$(RM) *.o $(BIN) *iso

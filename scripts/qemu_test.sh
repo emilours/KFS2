@@ -9,6 +9,11 @@
 # - "-monitor stdio" : on pilote QEMU en lui envoyant des commandes du
 #   moniteur sur l'entrée standard (pmemsave, puis quit).
 #
+# Variable facultative KEYS : touches à taper avant la capture, avec les noms
+# de touches du moniteur QEMU ("sendkey"), séparées par des espaces :
+#   KEYS="h e l p ret" sh scripts/qemu_test.sh
+# (ret = Entrée, spc = espace, backspace = effacer)
+#
 # La mémoire VGA texte fait 80x25 cases de 2 octets : [caractère][couleur].
 # On ne garde qu'un octet sur deux (les caractères) pour reconstruire l'écran.
 
@@ -21,7 +26,10 @@ if [ ! -f "$KERNEL" ]; then
 	exit 1
 fi
 
-(sleep "$DELAY"; echo "pmemsave 0xb8000 4000 \"$DUMP\""; sleep 1; echo quit) \
+(sleep "$DELAY"
+ for key in $KEYS; do echo "sendkey $key"; sleep 0.1; done
+ [ -n "$KEYS" ] && sleep 1
+ echo "pmemsave 0xb8000 4000 \"$DUMP\""; sleep 1; echo quit) \
 	| qemu-system-i386 -kernel "$KERNEL" -display none -monitor stdio >/dev/null 2>&1
 
 if [ ! -s "$DUMP" ]; then
