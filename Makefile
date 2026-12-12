@@ -15,7 +15,7 @@ BOOT_PATH := $(ISO_PATH)/boot
 GRUB_PATH := $(BOOT_PATH)/grub
 DOCKER_CONTAINER := kfs_isobuilder
 
-.PHONY: all clean bootloader kernel linker iso run test fclean re
+.PHONY: all clean bootloader kernel linker iso run test image run-image fclean re
 all: bootloader kernel linker iso run
 	@echo Tasks completed.
 
@@ -54,7 +54,7 @@ linker: linker.ld boot.o kernel.o screen.o string.o stdio.o stdlib.o keyboard.o 
 	ld -m elf_i386 -T linker.ld -o $(BIN) boot.o kernel.o screen.o string.o stdio.o stdlib.o keyboard.o stack.o shell.o gdt_print.o gdt.o gdt_flush.o
 
 # Create a bootable ISO image using GRUB
-iso: $(BIN)
+iso: bootloader kernel linker
 	$(MKDIR) scripts/$(GRUB_PATH)
 	$(CP) $(BIN) scripts/$(BOOT_PATH)
 	$(CP) $(CFG) scripts/$(GRUB_PATH)
@@ -76,6 +76,24 @@ run: iso
 # Touches à taper (noms QEMU) : make test KEYS="h e l p ret"
 test: bootloader kernel linker
 	KEYS="$(KEYS)" sh ./scripts/qemu_test.sh $(BIN)
+
+# Image virtuelle rendue avec le projet (sujet, chapitre VII), sans Docker :
+# même arborescence et même script que la cible iso, mais grub-mkrescue
+# local (paquets grub-pc-bin, grub-common, xorriso). Rangée dans image/
+# pour que clean (qui supprime *iso à la racine) ne l'efface pas.
+IMAGE := image/kfs2.iso
+image: bootloader kernel linker
+	$(MKDIR) scripts/$(GRUB_PATH) image
+	$(CP) $(BIN) scripts/$(BOOT_PATH)
+	$(CP) $(CFG) scripts/$(GRUB_PATH)
+	./scripts/check_multiboot.sh
+	cd scripts && sh ./create_iso.sh
+	$(CP) scripts/$(ISO_NAME) $(IMAGE)
+	@du -h $(IMAGE)
+
+# Démarre l'image rendue (GRUB puis le noyau)
+run-image:
+	qemu-system-i386 -cdrom $(IMAGE)
 
 clean:
 	$(RM) *.o $(BIN) *iso
