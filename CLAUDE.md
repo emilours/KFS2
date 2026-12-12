@@ -58,4 +58,7 @@ L'étudiant doit pouvoir **tout expliquer en soutenance**. Donc :
 
 - `make bootloader kernel linker` — compile le binaire `kernel` (sans ISO).
 - `make` — compile, crée l'ISO (Docker) et lance `qemu-system-i386`.
+- `make test` — compile puis démarre le noyau dans QEMU **sans fenêtre** (`-kernel`,
+  sans GRUB ni Docker) et affiche l'écran VGA dans le terminal
+  (`scripts/qemu_test.sh`, nécessite `qemu-system-i386` et `python3`).
 - `make clean` / `make fclean` — nettoyage.

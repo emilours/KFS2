@@ -14,7 +14,7 @@ BOOT_PATH := $(ISO_PATH)/boot
 GRUB_PATH := $(BOOT_PATH)/grub
 DOCKER_CONTAINER := kfs_isobuilder
 
-.PHONY: all clean bootloader kernel linker iso run fclean re
+.PHONY: all clean bootloader kernel linker iso run test fclean re
 all: bootloader kernel linker iso run
 	@echo Tasks completed.
 
@@ -63,6 +63,12 @@ iso: $(BIN)
 run: iso
 	$(CP) scripts/$(ISO_NAME) .
 	qemu-system-i386 -cdrom $(ISO_NAME)
+
+# Test rapide sans fenêtre, sans GRUB, sans Docker :
+# QEMU charge directement le noyau Multiboot (-kernel), puis le script
+# affiche dans le terminal le contenu de l'écran VGA.
+test: bootloader kernel linker
+	sh ./scripts/qemu_test.sh $(BIN)
 
 clean:
 	$(RM) *.o $(BIN) *iso
