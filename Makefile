@@ -1,0 +1,75 @@
+CP := cp
+RM := rm -rf
+MKDIR := mkdir -pv
+
+#Use a cross-compiler for i386 target
+CC := gcc
+CFLAGS := -m32 -std=gnu99 -O2 -ffreestanding -fno-builtin -fno-stack-protector -nostdlib -nodefaultlibs -Wall -Wextra -c
+
+BIN = kernel
+CFG = grub.cfg
+ISO_PATH := iso
+ISO_NAME := the_chosen_one.iso
+BOOT_PATH := $(ISO_PATH)/boot
+GRUB_PATH := $(BOOT_PATH)/grub
+DOCKER_CONTAINER := kfs_isobuilder
+
+.PHONY: all clean bootloader kernel linker iso run fclean re
+all: bootloader kernel linker iso run
+	@echo Tasks completed.
+
+# Assembling the bootloader:
+# - CPUs boot in real mode (16-bit) and need assembly code to initialize
+# - The bootloader handles the transition from real mode to protected mode (32-bit)
+# - Sets up critical data structures like the GDT (Global Descriptor Table)
+# - C code cannot run until the CPU is properly initialized
+# - Creates the entry point that BIOS/UEFI will jump to
+bootloader: boot.asm
+	nasm -f elf32 boot.asm -o boot.o
+
+# Compiling the kernel:
+# - Contains your actual kernel logic (memory management, process handling, etc.)
+# -m32 ensures 32-bit compatibility with your bootloader
+# -c creates an object file (not an executable) since it needs special linking
+kernel: kernel_dir/kernel.c kernel_dir/drivers/screen.c kernel_dir/lib/string.c kernel_dir/lib/stdio.c kernel_dir/lib/stdlib.c kernel_dir/drivers/keyboard.c
+	$(CC) $(CFLAGS) kernel_dir/kernel.c -o kernel.o
+	$(CC) $(CFLAGS) kernel_dir/drivers/screen.c -o screen.o
+	$(CC) $(CFLAGS) kernel_dir/lib/string.c -o string.o
+	$(CC) $(CFLAGS) kernel_dir/lib/stdio.c -o stdio.o
+	$(CC) $(CFLAGS) kernel_dir/lib/stdlib.c -o stdlib.o
+	$(CC) $(CFLAGS) kernel_dir/drivers/keyboard.c -o keyboard.o
+
+# Linking everything together:
+# - Memory layout control: Kernels need to be loaded at specific memory addresses
+# - Section ordering: Bootloader code must come first, kernel code after
+# - No standard library: Regular executables expect libc, kernels run bare metal
+# - Custom entry point: could be main() or wherever your bootloader jumps
+linker: linker.ld boot.o kernel.o screen.o string.o stdio.o stdlib.o keyboard.o
+	ld -m elf_i386 -T linker.ld -o $(BIN) boot.o kernel.o screen.o string.o stdio.o stdlib.o keyboard.o
+
+# Create a bootable ISO image using GRUB
+iso: $(BIN)
+	$(MKDIR) scripts/$(GRUB_PATH)
+	$(CP) $(BIN) scripts/$(BOOT_PATH)
+	$(CP) $(CFG) scripts/$(GRUB_PATH)
+# Validates that the kernel binary is Multiboot-compliant
+#	grub-file --is-x86-multiboot $(BOOT_PATH)/$(BIN)
+	./scripts/check_multiboot.sh
+# Creates a bootable ISO file that we can mount in a virtual machine (QEMU)
+#	grub-mkrescue -o $(ISO_NAME) $(ISO_PATH)
+	docker compose -f docker-compose.yaml up -d --build
+	docker wait $(DOCKER_CONTAINER)
+
+run: iso
+	$(CP) scripts/$(ISO_NAME) .
+	qemu-system-i386 -cdrom $(ISO_NAME)
+
+clean:
+	$(RM) *.o $(BIN) *iso
+	docker compose -f docker-compose.yaml down
+
+fclean: clean
+	$(RM) ./scripts/iso ./scripts/$(ISO_NAME)
+	docker system prune -af
+
+re: fclean all

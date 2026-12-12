@@ -1,0 +1,61 @@
+# CLAUDE.md — KFS_2 (école 42)
+
+Ce dépôt part du code de KFS_1 (copié depuis `emilours/kfs1`) et doit ajouter
+une **GDT** (Global Descriptor Table) au noyau.
+
+## Contraintes du projet (non négociables)
+
+- **Architecture : i386 (x86 32 bits).** Tout le C est compilé avec `-m32`,
+  NASM produit de l'`elf32`, l'édition de liens se fait avec `ld -m elf_i386`.
+  Pas de 64 bits, pas d'instructions spécifiques x86_64.
+- **Langages : C et NASM uniquement.** Pas de C++, pas d'assembleur GAS/AT&T
+  en dehors de petits `asm volatile` inline si vraiment nécessaire (préférer un
+  fichier `.asm` NASM).
+- **Aucune libc, aucune bibliothèque de l'hôte.** Flags obligatoires :
+  `-ffreestanding -fno-builtin -fno-stack-protector -nostdlib -nodefaultlibs`
+  (+ `-fno-exceptions -fno-rtti` cités par le sujet, sans effet en C).
+  Toute fonction utilitaire (`memset`, `strlen`, `printf`…) est réécrite dans
+  `kernel_dir/lib/` avec le préfixe `ft_`. Seuls les en-têtes *freestanding*
+  fournis par le compilateur sont tolérés (`<stddef.h>`, `<stdint.h>`) : ils ne
+  contiennent que des types/macros, aucun code.
+  Vérification : `nm -u kernel` doit être vide.
+- **Script de liaison maison** (`linker.ld`) : on n'utilise jamais celui de
+  l'hôte.
+- **La GDT doit être placée à l'adresse `0x00000800`** et contenir au minimum :
+  kernel code, kernel data, kernel stack, user code, user data, user stack
+  (+ le descripteur nul obligatoire en entrée 0). Elle doit être déclarée au
+  CPU avec `lgdt`, puis les registres de segment rechargés.
+- **Rendu < 10 Mo** au total : ne jamais committer d'artefacts de build
+  (`*.o`, `kernel`, `*.iso`, dossiers `iso/`).
+- Bonus/attendu du sujet : un outil pour afficher la pile noyau de façon lisible.
+
+## Méthode de travail (soutenance)
+
+L'étudiant doit pouvoir **tout expliquer en soutenance**. Donc :
+
+1. **Avancer par petites étapes**, une modification compréhensible à la fois,
+   avec un commit par étape.
+2. **Expliquer chaque choix en français** : quoi, pourquoi, et quelles
+   alternatives ont été écartées. Citer les valeurs magiques (bits d'accès,
+   granularité, limites) et leur signification.
+3. Ne pas « magiquement » réécrire du code existant de KFS_1 sans le signaler.
+4. Vérifier après chaque étape que ça compile (`make bootloader kernel linker`)
+   et, si possible, que ça démarre dans QEMU.
+5. Commentaires du code en français ou en anglais, mais cohérents dans un
+   même fichier.
+
+## Structure actuelle (héritée de KFS_1)
+
+- `boot.asm` — en-tête Multiboot (GRUB), pile de 8 Ko, appel de `main`.
+- `linker.ld` — noyau chargé à 1 Mo, sections `.multiboot`, `.text`, `.data`, `.bss`.
+- `kernel_dir/kernel.c` — point d'entrée C `main()`, 4 écrans virtuels.
+- `kernel_dir/drivers/` — `screen.c` (VGA texte 0xB8000), `keyboard.c` (polling PS/2).
+- `kernel_dir/lib/` — `string.c`, `stdio.c` (`ft_printf`), `stdlib.c` (`ft_itoa`).
+- `includes/` — en-têtes ; `kfs1.h` regroupe tout et définit `printk*`.
+- `scripts/` + `docker-compose.yaml` — création de l'ISO GRUB via Docker.
+
+## Commandes
+
+- `make bootloader kernel linker` — compile le binaire `kernel` (sans ISO).
+- `make` — compile, crée l'ISO (Docker) et lance `qemu-system-i386`.
+- `make clean` / `make fclean` — nettoyage.
