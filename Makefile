@@ -3,8 +3,9 @@ RM := rm -rf
 MKDIR := mkdir -pv
 
 #Use a cross-compiler for i386 target
+# Flags du sujet adaptes au C : -fno-rtti est refuse par gcc en C (C++ seulement)
 CC := gcc
-CFLAGS := -m32 -std=gnu99 -O2 -ffreestanding -fno-builtin -fno-stack-protector -nostdlib -nodefaultlibs -fno-omit-frame-pointer -Wall -Wextra -c
+CFLAGS := -m32 -std=gnu99 -O2 -ffreestanding -fno-builtin -fno-stack-protector -nostdlib -nodefaultlibs -fno-exceptions -fno-omit-frame-pointer -Wall -Wextra -c
 
 BIN = kernel
 CFG = grub.cfg
