@@ -44,7 +44,7 @@ L'étudiant doit pouvoir **tout expliquer en soutenance**. Donc :
 5. Commentaires du code en français ou en anglais, mais cohérents dans un
    même fichier.
 
-## Structure actuelle (héritée de KFS_1)
+## Structure actuelle
 
 - `boot.asm` — en-tête Multiboot (GRUB), pile de 8 Ko, appel de `main`.
 - `linker.ld` — noyau chargé à 1 Mo, sections `.multiboot`, `.text`, `.data`, `.bss`.
@@ -55,8 +55,14 @@ L'étudiant doit pouvoir **tout expliquer en soutenance**. Donc :
   `stack_top` + chaîne des EBP (bornes `stack_bottom`/`stack_top` exportées
   par `boot.asm`, qui met EBP à 0 avant `call main`). Nécessite
   `-fno-omit-frame-pointer` dans les CFLAGS (sinon -O2 supprime les cadres).
-- `kernel_dir/debug/gdt_print.c` — `print_gdt()` : lit le GDTR avec `sgdt`
-  et décode chaque descripteur (ne crée aucune GDT).
+- `kernel_dir/gdt/gdt.c` + `includes/gdt.h` — GDT : 7 descripteurs flat
+  (nul, kernel code/data/stack, user code/data/stack), préparés dans un
+  tableau C puis copiés à `0x800` ; `gdt_init()` est appelé en premier dans
+  `main()`.
+- `kernel_dir/gdt/gdt_flush.asm` — `lgdt`, DS/ES/FS/GS = 0x10, SS = 0x18,
+  far jump CS = 0x08.
+- `kernel_dir/debug/gdt_print.c` — `print_gdt()` : lit le GDTR avec `sgdt`,
+  affiche CS/DS/SS et décode chaque descripteur.
 - `kernel_dir/shell/shell.c` — mini-shell (help, stack, gdt, reboot, halt).
   Il fournit `keyboard_press_key()`, qui remplace la version `weak` du driver.
 - `includes/` — en-têtes (`io.h` : `io_inb`/`io_outb`) ; `kfs1.h` regroupe tout et définit `printk*`.
@@ -71,4 +77,6 @@ L'étudiant doit pouvoir **tout expliquer en soutenance**. Donc :
   (`scripts/qemu_test.sh`, nécessite `qemu-system-i386` et `python3`).
   `make test KEYS="g d t ret"` tape des touches (noms `sendkey` de QEMU)
   avant la capture d'écran.
-- `make clean` / `make fclean` — nettoyage.
+- `make image` — construit l'image rendue `image/kfs2.iso` (~600 Ko) sans
+  Docker (`grub-mkrescue` local) ; `make run-image` la démarre dans QEMU.
+- `make clean` / `make fclean` — nettoyage (n'efface pas `image/`).
