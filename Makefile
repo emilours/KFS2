@@ -24,14 +24,15 @@ all: bootloader kernel linker iso run
 # - Sets up critical data structures like the GDT (Global Descriptor Table)
 # - C code cannot run until the CPU is properly initialized
 # - Creates the entry point that BIOS/UEFI will jump to
-bootloader: boot.asm
+bootloader: boot.asm kernel_dir/gdt/gdt_flush.asm
 	nasm -f elf32 boot.asm -o boot.o
+	nasm -f elf32 kernel_dir/gdt/gdt_flush.asm -o gdt_flush.o
 
 # Compiling the kernel:
 # - Contains your actual kernel logic (memory management, process handling, etc.)
 # -m32 ensures 32-bit compatibility with your bootloader
 # -c creates an object file (not an executable) since it needs special linking
-kernel: kernel_dir/kernel.c kernel_dir/drivers/screen.c kernel_dir/lib/string.c kernel_dir/lib/stdio.c kernel_dir/lib/stdlib.c kernel_dir/drivers/keyboard.c kernel_dir/debug/stack.c kernel_dir/shell/shell.c kernel_dir/debug/gdt_print.c
+kernel: kernel_dir/kernel.c kernel_dir/drivers/screen.c kernel_dir/lib/string.c kernel_dir/lib/stdio.c kernel_dir/lib/stdlib.c kernel_dir/drivers/keyboard.c kernel_dir/debug/stack.c kernel_dir/shell/shell.c kernel_dir/debug/gdt_print.c kernel_dir/gdt/gdt.c
 	$(CC) $(CFLAGS) kernel_dir/kernel.c -o kernel.o
 	$(CC) $(CFLAGS) kernel_dir/drivers/screen.c -o screen.o
 	$(CC) $(CFLAGS) kernel_dir/lib/string.c -o string.o
@@ -41,14 +42,15 @@ kernel: kernel_dir/kernel.c kernel_dir/drivers/screen.c kernel_dir/lib/string.c 
 	$(CC) $(CFLAGS) kernel_dir/debug/stack.c -o stack.o
 	$(CC) $(CFLAGS) kernel_dir/shell/shell.c -o shell.o
 	$(CC) $(CFLAGS) kernel_dir/debug/gdt_print.c -o gdt_print.o
+	$(CC) $(CFLAGS) kernel_dir/gdt/gdt.c -o gdt.o
 
 # Linking everything together:
 # - Memory layout control: Kernels need to be loaded at specific memory addresses
 # - Section ordering: Bootloader code must come first, kernel code after
 # - No standard library: Regular executables expect libc, kernels run bare metal
 # - Custom entry point: could be main() or wherever your bootloader jumps
-linker: linker.ld boot.o kernel.o screen.o string.o stdio.o stdlib.o keyboard.o stack.o shell.o gdt_print.o
-	ld -m elf_i386 -T linker.ld -o $(BIN) boot.o kernel.o screen.o string.o stdio.o stdlib.o keyboard.o stack.o shell.o gdt_print.o
+linker: linker.ld boot.o kernel.o screen.o string.o stdio.o stdlib.o keyboard.o stack.o shell.o gdt_print.o gdt.o gdt_flush.o
+	ld -m elf_i386 -T linker.ld -o $(BIN) boot.o kernel.o screen.o string.o stdio.o stdlib.o keyboard.o stack.o shell.o gdt_print.o gdt.o gdt_flush.o
 
 # Create a bootable ISO image using GRUB
 iso: $(BIN)

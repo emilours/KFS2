@@ -38,14 +38,22 @@ static void print_entry(int index, const uint8_t *d)
               (access >> 5) & 3);                  /* bits DPL */
 }
 
+/* Valeur actuelle d'un registre de segment (le sélecteur chargé). */
+#define READ_SEG(reg, out) __asm__ volatile ("mov %%" reg ", %0" : "=r"(out))
+
 void print_gdt(void)
 {
     struct gdtr gdtr;
+    uint16_t cs, ds, ss;
+
     __asm__ volatile ("sgdt %0" : "=m"(gdtr));
+    READ_SEG("cs", cs);
+    READ_SEG("ds", ds);
+    READ_SEG("ss", ss);
 
     int count = (gdtr.limit + 1) / 8;
-    ft_printf("GDTR: base %08x  limit %04x  (%d entries)\n",
-              gdtr.base, gdtr.limit, count);
+    ft_printf("GDTR: base %08x  limit %04x  (%d entries)  CS=%02x DS=%02x SS=%02x\n",
+              gdtr.base, gdtr.limit, count, cs, ds, ss);
     if (count > GDT_PRINT_MAX) {
         ft_printf("showing the first %d only\n", GDT_PRINT_MAX);
         count = GDT_PRINT_MAX;

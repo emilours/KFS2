@@ -15,6 +15,7 @@ void init_screens(void) {
     screen_switch(1);
     screen_set_color(0x0A); /* Vert clair */
     ft_printf("=== System Logs ===\n\n");
+    ft_printf("[INFO] GDT loaded at 0x%08x (%d entries)\n", GDT_ADDRESS, GDT_ENTRIES);
     ft_printf("[INFO] Keyboard driver initialized\n");
     ft_printf("[INFO] Screen manager initialized\n");
     ft_printf("[INFO] 4 virtual screens available\n");
@@ -41,6 +42,9 @@ void init_screens(void) {
 }
 
 void main(void) {
+    /* En premier : notre GDT à 0x800 remplace celle, temporaire, de GRUB */
+    gdt_init();
+
     /* Initialisation */
     screen_clear();
     keyboard_init();
