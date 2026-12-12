@@ -1,0 +1,6 @@
+# Artefacts de compilation : jamais dans le dépôt (rendu < 10 Mo)
+*.o
+/kernel
+/*.iso
+scripts/iso/
+scripts/*.iso
