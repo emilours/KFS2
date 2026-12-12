@@ -10,6 +10,7 @@
 # include "stdlib.h"
 # include "keyboard.h"
 # include "stack.h"
+# include "shell.h"
 
 #define printk_err(msg)   screen_set_color(COLOR_RED);    ft_printf(msg); screen_set_color(COLOR_WHITE);
 #define printk_warn(msg)  screen_set_color(COLOR_YELLOW); ft_printf(msg); screen_set_color(COLOR_WHITE);

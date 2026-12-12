@@ -47,6 +47,9 @@ void main(void) {
     
     /* Préparer tous les écrans */
     init_screens();
+
+    /* Le shell reçoit désormais les touches du clavier */
+    shell_init();
     
     /* Boucle principale */
     while (1) {

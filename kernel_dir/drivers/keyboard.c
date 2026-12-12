@@ -69,8 +69,10 @@ void keyboard_shutdown() {
 
 /* Called by this driver when a printable key is recognized.
  * You may override/implement this function elsewhere.
+ * "weak": if another file defines keyboard_press_key (the shell does),
+ * the linker keeps that one instead of this default.
  */
-void keyboard_press_key(char key) {
+__attribute__((weak)) void keyboard_press_key(char key) {
     /* default behaviour: print the key */
     ft_printf("%c", key);
 }
