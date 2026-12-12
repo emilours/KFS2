@@ -51,6 +51,10 @@ L'étudiant doit pouvoir **tout expliquer en soutenance**. Donc :
 - `kernel_dir/kernel.c` — point d'entrée C `main()`, 4 écrans virtuels.
 - `kernel_dir/drivers/` — `screen.c` (VGA texte 0xB8000), `keyboard.c` (polling PS/2).
 - `kernel_dir/lib/` — `string.c`, `stdio.c` (`ft_printf`), `stdlib.c` (`ft_itoa`).
+- `kernel_dir/debug/stack.c` — `print_kernel_stack()` : mots entre ESP et
+  `stack_top` + chaîne des EBP (bornes `stack_bottom`/`stack_top` exportées
+  par `boot.asm`, qui met EBP à 0 avant `call main`). Nécessite
+  `-fno-omit-frame-pointer` dans les CFLAGS (sinon -O2 supprime les cadres).
 - `includes/` — en-têtes ; `kfs1.h` regroupe tout et définit `printk*`.
 - `scripts/` + `docker-compose.yaml` — création de l'ISO GRUB via Docker.
 

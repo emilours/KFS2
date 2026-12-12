@@ -34,6 +34,7 @@ void init_screens(void) {
     ft_printf("=== Debug Console ===\n\n");
     ft_printf("Free console for testing\n");
     ft_printf("Type here...\n\n");
+    print_kernel_stack();
     
     /* Retour à l'écran 0 par défaut */
     screen_switch(0);
