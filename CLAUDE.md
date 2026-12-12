@@ -55,7 +55,11 @@ L'étudiant doit pouvoir **tout expliquer en soutenance**. Donc :
   `stack_top` + chaîne des EBP (bornes `stack_bottom`/`stack_top` exportées
   par `boot.asm`, qui met EBP à 0 avant `call main`). Nécessite
   `-fno-omit-frame-pointer` dans les CFLAGS (sinon -O2 supprime les cadres).
-- `includes/` — en-têtes ; `kfs1.h` regroupe tout et définit `printk*`.
+- `kernel_dir/debug/gdt_print.c` — `print_gdt()` : lit le GDTR avec `sgdt`
+  et décode chaque descripteur (ne crée aucune GDT).
+- `kernel_dir/shell/shell.c` — mini-shell (help, stack, gdt, reboot, halt).
+  Il fournit `keyboard_press_key()`, qui remplace la version `weak` du driver.
+- `includes/` — en-têtes (`io.h` : `io_inb`/`io_outb`) ; `kfs1.h` regroupe tout et définit `printk*`.
 - `scripts/` + `docker-compose.yaml` — création de l'ISO GRUB via Docker.
 
 ## Commandes
@@ -65,4 +69,6 @@ L'étudiant doit pouvoir **tout expliquer en soutenance**. Donc :
 - `make test` — compile puis démarre le noyau dans QEMU **sans fenêtre** (`-kernel`,
   sans GRUB ni Docker) et affiche l'écran VGA dans le terminal
   (`scripts/qemu_test.sh`, nécessite `qemu-system-i386` et `python3`).
+  `make test KEYS="g d t ret"` tape des touches (noms `sendkey` de QEMU)
+  avant la capture d'écran.
 - `make clean` / `make fclean` — nettoyage.

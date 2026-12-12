@@ -30,6 +30,11 @@ static void cmd_stack(void)
     print_kernel_stack();
 }
 
+static void cmd_gdt(void)
+{
+    print_gdt();
+}
+
 /* Redémarrage par le contrôleur clavier 8042 : la commande 0xFE envoyée au
  * port 0x64 active brièvement la broche RESET du processeur. On attend
  * d'abord que son tampon d'entrée soit vide (bit 1 du port 0x64 à 0). */
@@ -65,6 +70,7 @@ struct shell_command {
 static const struct shell_command commands[] = {
     { "help",   "list the commands",                  cmd_help   },
     { "stack",  "print the kernel stack",             cmd_stack  },
+    { "gdt",    "print the active GDT (read with sgdt)", cmd_gdt  },
     { "reboot", "restart the machine",                cmd_reboot },
     { "halt",   "stop the CPU",                       cmd_halt   },
 };
