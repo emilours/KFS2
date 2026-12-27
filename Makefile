@@ -13,7 +13,6 @@ ISO_PATH := iso
 ISO_NAME := the_chosen_one.iso
 BOOT_PATH := $(ISO_PATH)/boot
 GRUB_PATH := $(BOOT_PATH)/grub
-DOCKER_CONTAINER := kfs_isobuilder
 
 .PHONY: all clean bootloader kernel linker iso run test image run-image fclean re
 all: bootloader kernel linker iso run
@@ -63,8 +62,8 @@ iso: bootloader kernel linker
 	./scripts/check_multiboot.sh
 # Creates a bootable ISO file that we can mount in a virtual machine (QEMU)
 #	grub-mkrescue -o $(ISO_NAME) $(ISO_PATH)
-	docker compose -f docker-compose.yaml up -d --build
-	docker wait $(DOCKER_CONTAINER)
+# --exit-code-from: stops make here, with the error, if the ISO creation fails
+	docker compose -f docker-compose.yaml up --build --exit-code-from kfs
 
 run: iso
 	$(CP) scripts/$(ISO_NAME) .
