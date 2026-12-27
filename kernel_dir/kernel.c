@@ -4,7 +4,7 @@ void init_screens(void) {
     /* ÉCRAN 0 - Principal / Informations */
     screen_switch(0);
     screen_set_color(0x0F); /* Blanc brillant */
-    ft_printf("=== KFS-1 Kernel - Main Screen ===\n\n");
+    ft_printf("=== KFS-2 Kernel - Main Screen ===\n\n");
     printk_info("Kernel initialized successfully.\n");
     printk_warn("This is a warning message.\n");
     printk_err("This is an error message.\n");
