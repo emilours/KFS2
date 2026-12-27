@@ -4,15 +4,15 @@
 /*
  * Mini-shell.
  *
- * Le driver clavier (polling) appelle keyboard_press_key(c) pour chaque
- * touche reconnue. Sa version par défaut (qui affiche juste la touche) est
- * "weak" : celle définie ici la remplace à l'édition de liens.
+ * The keyboard driver (polling) calls keyboard_press_key(c) for each
+ * recognized key. Its default version (which only prints the key) is
+ * "weak": the one defined here replaces it at link time.
  *
- * Fonctionnement :
- *  - chaque caractère imprimable est affiché et ajouté à "line" ;
- *  - '\b' efface le dernier caractère (jamais le prompt) ;
- *  - '\n' termine la ligne : on cherche la commande dans "commands" et on
- *    appelle sa fonction, puis on réaffiche le prompt.
+ * How it works:
+ *  - each printable character is displayed and added to "line";
+ *  - '\b' erases the last character (never the prompt);
+ *  - '\n' ends the line: the command is looked up in "commands", its
+ *    function is called, then the prompt is displayed again.
  */
 
 #define SHELL_PROMPT   "kfs> "
@@ -21,7 +21,7 @@
 static char line[SHELL_LINE_MAX + 1];
 static int  line_len = 0;
 
-/* ---------- commandes ---------- */
+/* ---------- commands ---------- */
 
 static void cmd_help(void);
 
@@ -35,9 +35,9 @@ static void cmd_gdt(void)
     print_gdt();
 }
 
-/* Redémarrage par le contrôleur clavier 8042 : la commande 0xFE envoyée au
- * port 0x64 active brièvement la broche RESET du processeur. On attend
- * d'abord que son tampon d'entrée soit vide (bit 1 du port 0x64 à 0). */
+/* Reboot through the 8042 keyboard controller: command 0xFE sent to port
+ * 0x64 briefly pulses the CPU RESET line. We first wait until its input
+ * buffer is empty (bit 1 of port 0x64 at 0). */
 static void cmd_reboot(void)
 {
     ft_printf("Rebooting...\n");
@@ -45,15 +45,15 @@ static void cmd_reboot(void)
         ;
     io_outb(0x64, 0xFE);
 
-    /* Si le reset n'a pas eu lieu, on s'arrête proprement. */
+    /* If the reset did not happen, stop cleanly. */
     ft_printf("Reboot failed, halting.\n");
     for (;;)
         __asm__ volatile ("cli; hlt");
 }
 
-/* cli : plus d'interruptions ; hlt : le processeur dort jusqu'à la
- * prochaine interruption. Comme elles sont masquées, il ne repart plus.
- * La boucle couvre le cas d'une NMI (interruption non masquable). */
+/* cli: no more interrupts; hlt: the CPU sleeps until the next interrupt.
+ * Since they are masked, it does not wake up.
+ * The loop covers the case of an NMI (non-maskable interrupt). */
 static void cmd_halt(void)
 {
     ft_printf("System halted.\n");
@@ -81,7 +81,7 @@ static void cmd_help(void)
 {
     ft_printf("Commands:\n");
     for (unsigned int i = 0; i < NB_COMMANDS; i++) {
-        /* nom aligné sur 8 colonnes (ft_printf ne gère pas "%-8s") */
+        /* name padded to 8 columns (ft_printf does not support "%-8s") */
         ft_printf("  %s", commands[i].name);
         for (int pad = (int)ft_strlen(commands[i].name); pad < 8; pad++)
             ft_printf(" ");
@@ -89,9 +89,9 @@ static void cmd_help(void)
     }
 }
 
-/* ---------- lecture de la ligne ---------- */
+/* ---------- line input ---------- */
 
-/* Enlève les espaces au début et à la fin (modifie la ligne en place). */
+/* Removes leading and trailing spaces (modifies the line in place). */
 static char *trim(char *s)
 {
     int end;
@@ -151,5 +151,5 @@ void keyboard_press_key(char key)
             ft_printf("%c", key);
         }
     }
-    /* autres touches (Échap, tabulation...) : ignorées */
+    /* other keys (Escape, tab...): ignored */
 }

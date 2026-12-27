@@ -1,28 +1,28 @@
 #!/bin/sh
-# Test sans fenêtre : démarre le noyau dans QEMU, attend qu'il ait affiché
-# son écran, copie la mémoire VGA texte (0xB8000) dans un fichier, puis
-# affiche ce texte dans le terminal.
+# Headless test: boots the kernel in QEMU, waits until it has displayed
+# its screen, copies the VGA text memory (0xB8000) to a file, then
+# prints that text in the terminal.
 #
-# - "-kernel" : QEMU charge lui-même un noyau Multiboot (pas besoin de GRUB,
-#   d'ISO ni de Docker).
-# - "-display none" : aucune fenêtre.
-# - "-monitor stdio" : on pilote QEMU en lui envoyant des commandes du
-#   moniteur sur l'entrée standard (pmemsave, puis quit).
+# - "-kernel": QEMU loads a Multiboot kernel by itself (no need for GRUB,
+#   an ISO or Docker).
+# - "-display none": no window.
+# - "-monitor stdio": QEMU is controlled by sending monitor commands on
+#   its standard input (pmemsave, then quit).
 #
-# Variable facultative KEYS : touches à taper avant la capture, avec les noms
-# de touches du moniteur QEMU ("sendkey"), séparées par des espaces :
+# Optional variable KEYS: keys to type before the capture, using the QEMU
+# monitor key names ("sendkey"), separated by spaces:
 #   KEYS="h e l p ret" sh scripts/qemu_test.sh
-# (ret = Entrée, spc = espace, backspace = effacer)
+# (ret = Enter, spc = space, backspace = erase)
 #
-# La mémoire VGA texte fait 80x25 cases de 2 octets : [caractère][couleur].
-# On ne garde qu'un octet sur deux (les caractères) pour reconstruire l'écran.
+# The VGA text memory is 80x25 cells of 2 bytes: [character][color].
+# Only every other byte (the characters) is kept to rebuild the screen.
 
 KERNEL=${1:-kernel}
 DELAY=${2:-2}
 DUMP=$(mktemp)
 
 if [ ! -f "$KERNEL" ]; then
-	echo "qemu_test: $KERNEL introuvable" >&2
+	echo "qemu_test: $KERNEL not found" >&2
 	exit 1
 fi
 
@@ -33,7 +33,7 @@ fi
 	| qemu-system-i386 -kernel "$KERNEL" -display none -monitor stdio >/dev/null 2>&1
 
 if [ ! -s "$DUMP" ]; then
-	echo "qemu_test: aucune mémoire VGA récupérée" >&2
+	echo "qemu_test: no VGA memory captured" >&2
 	rm -f "$DUMP"
 	exit 1
 fi

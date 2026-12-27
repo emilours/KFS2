@@ -95,17 +95,17 @@ void screen_clear() {
 /* Scroll all screens up by one line (keep each buffer consistent) */
 static void vga_scroll(void) {
     for (int s = 0; s < NUM_SCREENS; s++) {
-        /* Scroller seulement les lignes 0 à VGA_HEIGHT-2 */
-        for (int y = 1; y < VGA_HEIGHT - 1; y++) {  // ← -1 pour protéger dernière ligne
+        /* Scroll only lines 0 to VGA_HEIGHT-2 */
+        for (int y = 1; y < VGA_HEIGHT - 1; y++) {  // -1 to protect the last line
             for (int x = 0; x < VGA_WIDTH; x++) {
                 int dst = (y - 1) * VGA_WIDTH + x;
                 int src = y * VGA_WIDTH + x;
                 screens[s][dst] = screens[s][src];
             }
         }
-        /* clear avant-dernière ligne (VGA_HEIGHT-2) */
+        /* clear the second to last line (VGA_HEIGHT-2) */
         for (int x = 0; x < VGA_WIDTH; x++) {
-            int pos = (VGA_HEIGHT - 2) * VGA_WIDTH + x;  // ← -2 au lieu de -1
+            int pos = (VGA_HEIGHT - 2) * VGA_WIDTH + x;  // -2 instead of -1
             screens[s][pos] = (uint16_t)screen_color[s] << 8 | ' ';
         }
     }
@@ -115,7 +115,7 @@ static void vga_scroll(void) {
         video_memory[i] = screens[active_screen][i];
     }
 
-    cursor_y = VGA_HEIGHT - 2;  // ← -2 pour rester avant la ligne de status
+    cursor_y = VGA_HEIGHT - 2;  // -2 to stay above the status line
 }
 
 /* Show a character at a given position with a given color */
@@ -142,8 +142,8 @@ void screen_putc(char c) {
         cursor_x = 0;
         cursor_y++;
     } else if (c == '\t') {
-        /* Tab = aligner sur le prochain multiple de 4 (ou 8) */
-        int spaces = 4 - (cursor_x % 4);  // Avancer de 4 espaces max
+        /* Tab = align to the next multiple of 4 (or 8) */
+        int spaces = 4 - (cursor_x % 4);  // Move forward 4 spaces at most
         for (int i = 0; i < spaces; i++) {
             screen_putchar(' ', cursor_x, cursor_y, current_color);
             cursor_x++;

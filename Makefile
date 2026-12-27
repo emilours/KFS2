@@ -3,7 +3,7 @@ RM := rm -rf
 MKDIR := mkdir -pv
 
 #Use a cross-compiler for i386 target
-# Flags du sujet adaptes au C : -fno-rtti est refuse par gcc en C (C++ seulement)
+# Subject flags adapted to C: -fno-rtti is C++ only (gcc warns about it in C)
 CC := gcc
 CFLAGS := -m32 -std=gnu99 -O2 -ffreestanding -fno-builtin -fno-stack-protector -nostdlib -nodefaultlibs -fno-exceptions -fno-omit-frame-pointer -Wall -Wextra -c
 
@@ -70,17 +70,17 @@ run: iso
 	$(CP) scripts/$(ISO_NAME) .
 	qemu-system-i386 -cdrom $(ISO_NAME)
 
-# Test rapide sans fenêtre, sans GRUB, sans Docker :
-# QEMU charge directement le noyau Multiboot (-kernel), puis le script
-# affiche dans le terminal le contenu de l'écran VGA.
-# Touches à taper (noms QEMU) : make test KEYS="h e l p ret"
+# Quick test without window, GRUB or Docker:
+# QEMU loads the Multiboot kernel directly (-kernel), then the script
+# prints the content of the VGA screen in the terminal.
+# Keys to type (QEMU names): make test KEYS="h e l p ret"
 test: bootloader kernel linker
 	KEYS="$(KEYS)" sh ./scripts/qemu_test.sh $(BIN)
 
-# Image virtuelle rendue avec le projet (sujet, chapitre VII), sans Docker :
-# même arborescence et même script que la cible iso, mais grub-mkrescue
-# local (paquets grub-pc-bin, grub-common, xorriso). Rangée dans image/
-# pour que clean (qui supprime *iso à la racine) ne l'efface pas.
+# Virtual image submitted with the project (subject, chapter VII), no Docker:
+# same tree and same script as the iso target, but with a local
+# grub-mkrescue (packages grub-pc-bin, grub-common, xorriso). Stored in
+# image/ so that clean (which removes *iso at the root) does not delete it.
 IMAGE := image/kfs2.iso
 image: bootloader kernel linker
 	$(MKDIR) scripts/$(GRUB_PATH) image
@@ -91,7 +91,7 @@ image: bootloader kernel linker
 	$(CP) scripts/$(ISO_NAME) $(IMAGE)
 	@du -h $(IMAGE)
 
-# Démarre l'image rendue (GRUB puis le noyau)
+# Boots the submitted image (GRUB, then the kernel)
 run-image:
 	qemu-system-i386 -cdrom $(IMAGE)
 

@@ -3,9 +3,9 @@
 
 #include <stdint.h>
 
-/* Accès aux ports d'entrée/sortie du x86 (instructions in / out).
- * "static inline" : chaque fichier qui inclut io.h a sa copie, pas de
- * symbole partagé à l'édition de liens. */
+/* x86 input/output port access (in / out instructions).
+ * "static inline": each file including io.h gets its own copy, so no
+ * symbol is shared at link time. */
 
 static inline uint8_t io_inb(uint16_t port)
 {

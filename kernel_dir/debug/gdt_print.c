@@ -1,20 +1,20 @@
 #include "../../includes/kfs1.h"
 
 /*
- * Affiche la GDT actuellement active, sans la modifier.
+ * Prints the currently active GDT, without modifying it.
  *
- * "sgdt" (Store GDT, l'inverse de lgdt) copie le registre GDTR en mémoire :
- *   2 octets de limite (taille de la table - 1) puis 4 octets de base.
- * On lit ensuite chaque descripteur de 8 octets et on remet ensemble les
- * morceaux de base et de limite.
+ * "sgdt" (Store GDT, the opposite of lgdt) copies the GDTR register to memory:
+ *   2 bytes of limit (size of the table - 1), then 4 bytes of base.
+ * Each 8-byte descriptor is then read, and the pieces of base and limit
+ * are put back together.
  */
 
 struct gdtr {
     uint16_t limit;
     uint32_t base;
-} __attribute__((packed));   /* pas d'octets de remplissage entre les champs */
+} __attribute__((packed));   /* no padding bytes between the fields */
 
-#define GDT_PRINT_MAX 16     /* garde-fou si la limite est énorme */
+#define GDT_PRINT_MAX 16     /* safety limit if the GDT limit is huge */
 
 static void print_entry(int index, const uint8_t *d)
 {
@@ -23,7 +23,7 @@ static void print_entry(int index, const uint8_t *d)
     uint8_t access = d[5];
     uint8_t flags  = d[6] >> 4;
 
-    /* Octets dans l'ordre de la mémoire (comme on les a calculés) */
+    /* Bytes in memory order (as we computed them) */
     ft_printf("%02d %02x  %02x %02x %02x %02x %02x %02x %02x %02x",
               index, index * 8,
               d[0], d[1], d[2], d[3], d[4], d[5], d[6], d[7]);
@@ -38,7 +38,7 @@ static void print_entry(int index, const uint8_t *d)
               (access >> 5) & 3);                  /* bits DPL */
 }
 
-/* Valeur actuelle d'un registre de segment (le sélecteur chargé). */
+/* Current value of a segment register (the loaded selector). */
 #define READ_SEG(reg, out) __asm__ volatile ("mov %%" reg ", %0" : "=r"(out))
 
 void print_gdt(void)

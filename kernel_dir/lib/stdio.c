@@ -12,10 +12,10 @@ int ft_puts(const char *s) {
     return 1;
 }
 
-// Affiche un nombre déjà converti en chaîne, complété à gauche jusqu'à
-// "width" caractères avec "pad" (' ' ou '0').
-// Ex. : "2a", width 8, pad '0' -> "0000002a".
-// Avec des zéros, le signe '-' passe devant : "-42", 5, '0' -> "-0042".
+// Prints a number already converted to a string, padded on the left up to
+// "width" characters with "pad" (' ' or '0').
+// E.g.: "2a", width 8, pad '0' -> "0000002a".
+// With zeros, the '-' sign goes first: "-42", 5, '0' -> "-0042".
 static int put_padded(const char *s, int width, char pad) {
     int len = (int)ft_strlen(s);
     int count = 0;
@@ -46,9 +46,9 @@ int ft_printf(const char *format, ...) {
         if (format[i] == '%' && format[i + 1] != '\0') {
             i++;
 
-            // Options facultatives entre '%' et la lettre : "%08x"
-            //  - '0'      : remplir avec des zéros au lieu d'espaces
-            //  - chiffres : largeur minimale du champ
+            // Optional settings between '%' and the letter: "%08x"
+            //  - '0'    : pad with zeros instead of spaces
+            //  - digits : minimum field width
             char pad = ' ';
             int width = 0;
             if (format[i] == '0') {

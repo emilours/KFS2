@@ -1,4 +1,4 @@
-# Artefacts de compilation : jamais dans le dépôt (rendu < 10 Mo)
+# Build artifacts: never committed (submission must stay < 10 MB)
 *.o
 /kernel
 /*.iso

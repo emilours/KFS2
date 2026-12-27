@@ -1,11 +1,11 @@
-# Crée l'image ISO amorçable avec GRUB, à partir du dossier iso/
+# Creates the bootable ISO image with GRUB, from the iso/ folder
 # (iso/boot/kernel + iso/boot/grub/grub.cfg).
 #
-# Options pour une image minimale ("no need to be sized like an elephant") :
-#  --compress=xz          : compresse les fichiers de GRUB
-#  --install-modules=...  : seulement les modules utiles (multiboot, menu)
-#  --locales/fonts/themes : pas de traductions, polices ni thèmes
-# Résultat : ~600 Ko au lieu de ~5 Mo.
+# Options for a minimal image ("no need to be sized like an elephant"):
+#  --compress=xz          : compress the GRUB files
+#  --install-modules=...  : only the useful modules (multiboot, menu)
+#  --locales/fonts/themes : no translations, fonts or themes
+# Result: ~600 KB instead of ~5 MB.
 grub-mkrescue -o the_chosen_one.iso \
 	--compress=xz \
 	--install-modules="multiboot normal" \
